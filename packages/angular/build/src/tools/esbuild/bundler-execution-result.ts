@@ -195,6 +195,10 @@ export class ExecutionResult {
   }
 
   async dispose(): Promise<void> {
+    // Once the bundler contexts are disposed, incremental rebuilds are no longer
+    // possible and the incremental caches can also be released.
+    this.codeBundleCache?.dispose();
+
     await Promise.allSettled([
       ...this.rebuildContexts.typescriptContexts.map((context) => context.dispose()),
       ...this.rebuildContexts.otherContexts.map((context) => context.dispose()),
